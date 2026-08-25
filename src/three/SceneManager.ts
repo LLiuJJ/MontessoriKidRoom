@@ -181,6 +181,7 @@ export class SceneManager {
 
   private readonly loop = () => {
     this.animationId = requestAnimationFrame(this.loop)
+    this.timer.update()
     const delta = Math.min(this.timer.getDelta(), 0.1)
     this.firstPerson.update(delta)
     this.cameraController.update()
