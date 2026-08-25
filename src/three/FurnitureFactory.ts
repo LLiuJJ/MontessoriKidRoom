@@ -325,10 +325,131 @@ function buildDoor(): THREE.Group {
   return g
 }
 
+/** 儿童滑滑梯（4 级台阶 + 顶部平台 + 斜面滑道 + 扶手护栏） */
+function buildSlide(): THREE.Group {
+  const g = new THREE.Group()
+  const main = colorableMat(0xffb703)
+  const slideMat = new THREE.MeshStandardMaterial({ color: 0x8ecae6, roughness: 0.45 })
+
+  // 两侧底座长板
+  g.add(box(1.6, 0.06, 0.05, main, 0, 0.03, -0.32, true))
+  g.add(box(1.6, 0.06, 0.05, main, 0, 0.03, 0.32, true))
+  // 底座横撑
+  g.add(box(0.05, 0.05, 0.68, main, -0.4, 0.035, 0, true))
+  g.add(box(0.05, 0.05, 0.68, main, 0.55, 0.035, 0, true))
+
+  // 台阶（4 级，每级高 0.18 宽 0.2）
+  for (let i = 0; i < 4; i++) {
+    g.add(box(0.22, 0.18, 0.52, main, -0.63 + i * 0.2, 0.09 + i * 0.18, 0, true))
+  }
+  // 顶部平台
+  g.add(box(0.4, 0.08, 0.56, main, 0.3, 0.66, 0, true))
+
+  // 斜面滑道（平台右缘滑至地面）
+  const drop = 0.67
+  const run = 0.34
+  const slideLen = Math.sqrt(drop * drop + run * run)
+  const slideAng = Math.atan2(drop, run)
+  const slide = new THREE.Mesh(new THREE.BoxGeometry(slideLen, 0.05, 0.5), slideMat)
+  slide.rotation.z = -slideAng
+  slide.position.set(0.46 + run / 2, drop / 2, 0)
+  slide.castShadow = true
+  slide.receiveShadow = true
+  g.add(slide)
+  // 滑道两侧挡边
+  ;[-0.235, 0.235].forEach((z) => {
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(slideLen, 0.1, 0.03), main)
+    guard.rotation.z = -slideAng
+    guard.position.set(0.46 + run / 2, drop / 2 + 0.05, z)
+    guard.castShadow = true
+    g.add(guard)
+  })
+
+  // 台阶两侧扶手（斜杆 + 竖撑）
+  const railLen = Math.sqrt(0.72 * 0.72 + 0.5 * 0.5)
+  const railAng = Math.atan2(0.5, 0.72)
+  ;[-0.28, 0.28].forEach((z) => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(railLen, 0.05, 0.05), main)
+    rail.rotation.z = railAng
+    rail.position.set(-0.25, 0.45, z)
+    rail.castShadow = true
+    g.add(rail)
+    ;[-0.55, -0.3, -0.05].forEach((x) => {
+      g.add(box(0.04, 0.5, 0.04, main, x, 0.28, z, true))
+    })
+  })
+  return g
+}
+
+/** 树屋床（长方形贴地床 + 四柱 + 人字三角屋顶） */
+function buildTreehouseBed(): THREE.Group {
+  const g = new THREE.Group()
+  const wood = new THREE.MeshStandardMaterial({ color: ACCENT.wood, roughness: 0.7 })
+  const darkWood = new THREE.MeshStandardMaterial({ color: ACCENT.darkWood, roughness: 0.6 })
+  const main = colorableMat(0x8ecae6)
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6a994e, roughness: 0.7 })
+
+  // 长方形床架底 + 贴地床垫
+  g.add(box(1.8, 0.15, 0.95, wood, 0, 0.14, 0))
+  g.add(box(1.7, 0.16, 0.85, new THREE.MeshStandardMaterial({ color: ACCENT.mattress, roughness: 0.9 }), 0, 0.29, 0))
+  // 小被子 + 枕头
+  g.add(box(1.2, 0.07, 0.7, new THREE.MeshStandardMaterial({ color: ACCENT.blanket, roughness: 0.9 }), 0.15, 0.4, -0.05))
+  g.add(box(0.5, 0.09, 0.32, new THREE.MeshStandardMaterial({ color: ACCENT.pillow, roughness: 0.95 }), 0.6, 0.41, -0.24))
+
+  // 三面低护栏（后 + 左右，前侧留口）
+  g.add(box(1.8, 0.3, 0.05, main, 0, 0.55, -0.45, true))
+  g.add(box(0.05, 0.3, 0.85, main, -0.88, 0.55, 0, true))
+  g.add(box(0.05, 0.3, 0.85, main, 0.88, 0.55, 0, true))
+
+  // 四根立柱（床头床尾两排，支撑屋檐）
+  const postX = 0.85
+  const postZ = 0.42
+  ;[[-postX, -postZ], [postX, -postZ], [-postX, postZ], [postX, postZ]].forEach(([x, z]) => {
+    g.add(box(0.1, 1.4, 0.1, wood, x, 0.7, z))
+  })
+
+  // 人字三角屋顶（两块斜板 + 房脊 + 床头床尾山墙，屋檐搭在立柱顶）
+  const slope = (z: number, tilt: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.05, 0.55), roofMat)
+    m.rotation.x = tilt
+    m.position.set(0, 1.54, z)
+    m.castShadow = true
+    m.receiveShadow = true
+    return m
+  }
+  g.add(slope(-0.24, -0.52))
+  g.add(slope(0.24, 0.52))
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.08), darkWood)
+  ridge.position.set(0, 1.68, 0)
+  ridge.castShadow = true
+  g.add(ridge)
+  // 床头床尾三角山墙（底边落在柱顶高度，法线各自朝外）
+  const gableShape = new THREE.Shape()
+  gableShape.moveTo(0.48, 0)     // ← 改为从右下开始
+  gableShape.lineTo(-0.48, 0)    // ← 再到左下
+  gableShape.lineTo(0, 0.28)     // 顶部不变
+  gableShape.closePath()
+  const gableGeo = new THREE.ShapeGeometry(gableShape);
+  [-0.95, 0.95].forEach((x) => {
+    const gable = new THREE.Mesh(gableGeo, roofMat)
+    gable.rotation.y = x < 0 ? -Math.PI / 2 : Math.PI / 2
+    gable.position.set(x, 1.4, 0)
+    gable.castShadow = true
+    g.add(gable)
+  })
+  // 树冠果实与叶子装饰
+  const berry = new THREE.MeshStandardMaterial({ color: 0xff8fab, roughness: 0.5 })
+  g.add(sphere(0.05, berry, 0, 1.73, 0))
+  g.add(sphere(0.04, berry, -0.6, 1.46, -0.42))
+  g.add(sphere(0.04, berry, 0.6, 1.46, 0.42))
+  return g
+}
+
 /* ============ 家具库 ============ */
 
 export const FURNITURE_TEMPLATES: FurnitureTemplate[] = [
   { id: 'child-bed', name: '儿童床', category: 'bed', build: buildChildBed, footprint: { width: 1.9, depth: 0.9 }, defaultColor: 'blue' },
+  { id: 'treehouse-bed', name: '树屋床', category: 'bed', build: buildTreehouseBed, footprint: { width: 1.8, depth: 0.95 }, defaultColor: 'blue' },
   { id: 'nightstand', name: '床头柜', category: 'bed', build: buildNightstand, footprint: { width: 0.5, depth: 0.45 }, defaultColor: 'pink' },
   { id: 'wardrobe', name: '衣柜', category: 'storage', build: buildWardrobe, footprint: { width: 1.6, depth: 0.55 }, defaultColor: 'mint' },
   { id: 'toy-bin', name: '玩具收纳箱', category: 'storage', build: buildToyBin, footprint: { width: 0.6, depth: 0.42 }, defaultColor: 'blue' },
@@ -340,12 +461,14 @@ export const FURNITURE_TEMPLATES: FurnitureTemplate[] = [
   { id: 'floor-lamp', name: '落地灯', category: 'decor', build: buildFloorLamp, footprint: { width: 0.45, depth: 0.45 }, defaultColor: 'yellow' },
   { id: 'teddy', name: '泰迪熊玩偶', category: 'decor', build: buildTeddyBear, footprint: { width: 0.45, depth: 0.45 }, defaultColor: 'pink' },
   { id: 'door', name: '房间门', category: 'decor', build: buildDoor, footprint: { width: 0.98, depth: 0.14 }, defaultColor: 'wood' },
+  { id: 'slide', name: '滑滑梯', category: 'toys', build: buildSlide, footprint: { width: 1.6, depth: 0.72 }, defaultColor: 'yellow' },
 ]
 
 export const CATEGORY_LABELS: Record<string, string> = {
   bed: '床具',
   storage: '收纳',
   study: '学习',
+  toys: '玩具',
   decor: '装饰',
   imported: '我的模型',
 }

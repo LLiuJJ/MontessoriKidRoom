@@ -1,7 +1,7 @@
 import type * as THREE from 'three'
 
 /** 家具类别 */
-export type FurnitureCategory = 'bed' | 'storage' | 'study' | 'decor' | 'imported'
+export type FurnitureCategory = 'bed' | 'storage' | 'study' | 'toys' | 'decor' | 'imported'
 
 /** 编辑模式 */
 export type EditorMode = 'edit' | 'walk'

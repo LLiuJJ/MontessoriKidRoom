@@ -4,13 +4,14 @@ import { useDesignStore } from '../store/designStore'
 import { useScene } from '../composables/useScene'
 import { FurnitureImporter } from '../three/FurnitureImporter'
 import { CATEGORY_LABELS, FURNITURE_TEMPLATES } from '../three/FurnitureFactory'
+import { thumbnails, renderTemplateThumbnail } from '../three/ThumbnailRenderer'
 import { COLOR_PALETTE, type FurnitureCategory } from '../types/furniture'
 
 const store = useDesignStore()
 const importing = ref(false)
 const fileInput = ref<HTMLInputElement | null>(null)
 
-const categories: FurnitureCategory[] = ['bed', 'storage', 'study', 'decor', 'imported']
+const categories: FurnitureCategory[] = ['bed', 'storage', 'study', 'toys', 'decor', 'imported']
 const activeCategory = ref<FurnitureCategory>('bed')
 
 const filteredTemplates = computed(() =>
@@ -41,6 +42,8 @@ async function onImportFile(e: Event) {
     if (tpl) {
       store.registerTemplate(tpl)
       activeCategory.value = 'imported'
+      // 为导入模型生成 3D 缩略图
+      void renderTemplateThumbnail(tpl)
       pickTemplate(templateId)
     }
   } catch (err) {
@@ -80,7 +83,14 @@ async function onImportFile(e: Event) {
         :title="`点击放置：${tpl.name}`"
         @click="pickTemplate(tpl.id)"
       >
-        <span class="card-swatch" :style="{ background: colorValue(tpl.defaultColor) }" />
+        <img
+          v-if="thumbnails[tpl.id]"
+          class="card-thumb"
+          :src="thumbnails[tpl.id]"
+          :alt="tpl.name"
+          draggable="false"
+        />
+        <span v-else class="card-swatch" :style="{ background: colorValue(tpl.defaultColor) }" />
         <span class="card-name">{{ tpl.name }}</span>
       </button>
 
@@ -160,6 +170,15 @@ async function onImportFile(e: Event) {
   border-color: #ffb703;
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+.card-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f7f1e6;
+  pointer-events: none;
+  user-select: none;
 }
 .card-swatch {
   width: 44px;

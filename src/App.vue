@@ -7,6 +7,7 @@ import StatusBar from './components/StatusBar.vue'
 import { SceneManager } from './three/SceneManager'
 import { FurnitureImporter } from './three/FurnitureImporter'
 import { FURNITURE_TEMPLATES } from './three/FurnitureFactory'
+import { renderAllTemplateThumbnails } from './three/ThumbnailRenderer'
 import { setSceneManager } from './composables/useScene'
 import { useDesignStore, ROOM_CONFIG } from './store/designStore'
 import {
@@ -109,6 +110,9 @@ onMounted(async () => {
   store.loadLayout(layout.furniture)
   scene.rebuildAll(layout.furniture)
   scene.start()
+
+  // 异步生成家具库 3D 缩略图
+  void renderAllTemplateThumbnails()
 
   // 家具列表变化 → 场景同步 + 自动保存
   watch(

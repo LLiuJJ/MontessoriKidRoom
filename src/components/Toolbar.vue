@@ -120,7 +120,7 @@ function confirmReset() {
   <header class="toolbar">
     <div class="brand">
       <span class="brand-icon">童</span>
-      <span class="brand-text">儿童房设计师</span>
+      <span class="brand-text">蒙氏儿童房设计师</span>
     </div>
 
     <div class="tool-group">

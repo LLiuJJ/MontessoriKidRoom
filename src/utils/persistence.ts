@@ -33,28 +33,22 @@ export function createDefaultLayout(): DesignLayout {
     version: LAYOUT_VERSION,
     room: { ...ROOM_CONFIG },
     furniture: [
-      // 儿童床（后墙左侧，横向摆放）
-      f('child-bed', -1.55, -0.55, Math.PI / 2, 'wood'),
-      // 床头柜（后墙右侧）
-      f('nightstand', 1.775, -1.25, Math.PI / 2, 'yellow'),
-      // 衣柜（右前角，背靠右墙）
-      f('wardrobe', -1.2, 1.195, Math.PI, 'yellow'),
-      // 书桌（右墙后侧）
-      f('desk', 1.6975, -0.25, Math.PI * 1.5, 'yellow'),
+      // 床头柜（前墙右部）
+      f('nightstand', 0.25, 1.25, Math.PI, 'yellow'),
+      // 衣柜（右墙后侧）
+      f('wardrobe', 1.695, -0.7, Math.PI * 1.5, 'yellow'),
+      // 书桌（前墙左部，背靠前墙）
+      f('desk', -0.75, 1.1975, Math.PI, 'yellow'),
       // 儿童椅（书桌前）
-      f('chair', 1.25, -0.25, Math.PI / 2, 'wood'),
-      // 书架（右墙前侧，背靠右墙）
-      f('bookshelf', 0.25, 1.325, Math.PI, 'yellow'),
-      // 圆形地毯（房间中央）
-      f('rug', 0, 0, Math.PI / 4, 'white'),
-      // 落地灯（后墙中左）
-      f('floor-lamp', -0.25, -1.25, 0, 'yellow'),
-      // 泰迪熊（地毯上）
-      f('teddy', 0, 0, 4.526990816987242, 'wood'),
-      // 第二个床头柜（后墙中）
-      f('nightstand', -0.75, -1.275, Math.PI, 'yellow'),
+      f('chair', -0.75, 0.75, 0, 'wood'),
+      // 书架（左墙前侧，背靠左墙）
+      f('bookshelf', -1.825, 0.975, Math.PI * 1.5, 'yellow'),
       // 房间门（前墙右部，观察面墙）
       f('door', 1.5, 1.43, 0, 'wood'),
+      // 树屋床（后墙左侧）
+      f('treehouse-bed', -1, -1.0089277167848452, 0, 'blue'),
+      // 滑滑梯（后墙中右，横向摆放）
+      f('slide', 0.5, -0.6777062569797914, Math.PI / 2, 'yellow'),
     ],
   }
 }
