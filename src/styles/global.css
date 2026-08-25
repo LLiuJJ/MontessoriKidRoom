@@ -1,0 +1,66 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui,
+    -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #5d5143;
+  background: #faf6ee;
+}
+
+/* 面板通用样式（供多个侧边栏复用） */
+.panel {
+  background: #fffdf8;
+  border-right: 1px solid #f0e6d6;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  overflow-y: auto;
+}
+.panel:last-of-type {
+  border-right: none;
+  border-left: 1px solid #f0e6d6;
+}
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #5d5143;
+}
+.title-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb703, #ff8fab);
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #e0d5c2;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c9b99f;
+}
+
+button {
+  font-family: inherit;
+}
